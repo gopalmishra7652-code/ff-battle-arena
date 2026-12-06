@@ -1,74 +1,4 @@
-<!doctype html>
-<html lang="hi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101b35">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<title>FF Battle Arena</title>
-<style>
-:root{--bg:#0b1224;--panel:#15213b;--panel2:#1d2d4d;--gold:#ffc857;--text:#f5f7fb;--muted:#aab6ca;--green:#39c98a;--line:#314362}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1224,#111d36);font-family:Arial,sans-serif;color:var(--text)}
-header{padding:22px 16px 18px;background:#101b35;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
-.wrap{max-width:760px;margin:auto;padding:0 14px}h1{margin:0;font-size:24px;color:var(--gold)}header p{margin:7px 0 0;color:var(--muted);font-size:13px}
-nav{display:flex;gap:8px;overflow:auto;padding:12px 0}.tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 14px;border-radius:22px;white-space:nowrap}.tab.active{background:var(--gold);color:#172039;border-color:var(--gold);font-weight:bold}
-main{padding:8px 0 34px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.hero{background:linear-gradient(120deg,#23375c,#14213b)}.eyebrow{color:var(--gold);font-size:12px;font-weight:bold;letter-spacing:1px}.hero h2{font-size:25px;margin:8px 0}.muted{color:var(--muted);font-size:13px;line-height:1.5}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stat{background:#101b35;padding:10px;border-radius:10px}.stat b{display:block;font-size:19px;color:var(--gold)}.stat span{font-size:11px;color:var(--muted)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;padding:5px 9px;border-radius:20px;background:#173e36;color:#75e5b3}.tag.gold{background:#47391d;color:#ffdb82}.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--gold);color:#172039;font-weight:bold;cursor:pointer}.btn.secondary{background:#263958;color:white;border:1px solid #41577a}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.full{width:100%;margin-top:12px}
-h3{margin:0 0 8px;font-size:17px}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0e1930;color:white;font-size:15px}input::placeholder{color:#7887a0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.notice{padding:12px;background:#302b1c;border:1px solid #685326;border-radius:10px;color:#ffdf9b;font-size:12px;line-height:1.5;margin:12px 0}
-.hidden{display:none!important}.listitem{padding:10px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
-.certificate{background:#f8f0d8;color:#172039;border:7px double #c49b40;border-radius:12px;padding:22px;text-align:center;margin-top:14px}.certificate h2{color:#946c16;font-size:22px}.certificate .winner{font-size:23px;font-weight:bold;border-bottom:1px solid #c49b40;padding:9px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
-</style>
-</head>
-<body>
-<header><div class="wrap"><h1>🏆 FF BATTLE ARENA</h1><p>PLAY • COMPETE • WIN</p></div></header>
-<div class="wrap">
-<nav>
-<button class="tab active" data-tab="home">Home</button>
-<button class="tab" data-tab="matches">My Matches</button>
-<button class="tab" data-tab="leaderboard">Winners</button>
-<button class="tab" data-tab="admin">Admin Panel</button>
-</nav>
-<main>
-<section id="home">
-<div class="hero"><div class="eyebrow">FREE FIRE TOURNAMENTS</div><h2>अपना मैच चुनो और खेलो!</h2><div class="muted">Free और paid-entry टूर्नामेंट की जानकारी यहाँ मिलेगी।</div>
-<div class="stats"><div class="stat"><b id="playerCount">0</b><span>Demo Players</span></div><div class="stat"><b>₹20</b><span>Paid Entry (प्रस्तावित)</span></div><div class="stat"><b>₹450</b><span>Sample Prize</span></div></div></div>
-<div class="notice">यह अभी आपके फोन पर चलने वाला demo है। इसमें असली online registration, payment, login या दूसरे खिलाड़ियों के फोन से data sync नहीं होता।</div>
-<h3>Available Tournaments</h3>
-<div id="tournamentList"></div>
-</section>
-<section id="matches" class="hidden"><div class="card"><h3>मेरी Registrations</h3><div id="myMatches" class="muted">अभी आपने कोई tournament join नहीं किया है।</div></div></section>
-<section id="leaderboard" class="hidden"><div class="card"><h3>🏆 Winner List</h3><div id="winnerList" class="muted">अभी कोई winner घोषित नहीं हुआ है।</div></div></section>
-<section id="admin" class="hidden">
-<div class="card"><h3>Admin Panel</h3><div class="muted">Demo admin controls — असली ऐप में इसे सुरक्षित admin login से जोड़ना होगा।</div>
-<div class="field"><label>Tournament का नाम</label><input id="newName" placeholder="जैसे: Sunday Squad Battle"></div>
-<div class="grid"><div class="field"><label>Mode</label><select id="newMode"><option>Solo</option><option>Duo</option><option selected>Squad</option></select></div><div class="field"><label>Entry Fee</label><select id="newFee"><option value="0">Free</option><option value="20">₹20</option></select></div></div>
-<div class="field"><label>मैच की तारीख और समय</label><input id="newTime" type="datetime-local"></div>
-<button class="btn full" onclick="createTournament()">+ Tournament बनाएं</button>
-</div>
-<div class="card"><h3>Room Details डालें</h3><div class="field"><label>Tournament</label><select id="roomTournament"></select></div><div class="grid"><div class="field"><label>Room ID</label><input id="roomId" placeholder="Room ID"></div><div class="field"><label>Room Password</label><input id="roomPass" placeholder="Password"></div></div><button class="btn full" onclick="saveRoom()">Room Details Save करें</button></div>
-<div class="card"><h3>Winner घोषित करें</h3><div class="field"><label>Tournament</label><select id="winnerTournament"></select></div><div class="field"><label>Winner का in-game नाम</label><input id="winnerName" placeholder="Player name"></div><button class="btn full" onclick="declareWinner()">Winner घोषित करें</button></div>
-<div class="card"><h3>Demo हिसाब</h3><div class="muted">50 खिलाड़ी × ₹20 = ₹1,000 कुल entry collection. प्रस्तावित prize ₹450 और शेष ₹550. यह केवल गणना है, वास्तविक भुगतान सुविधा नहीं।</div></div>
-</section>
-<section id="certificateSection" class="hidden"><div class="card"><h3>Winner Certificate</h3><div id="certificate" class="certificate"></div><button class="btn full" onclick="window.print()">Certificate Print / Save PDF</button></div></section>
-</main>
-<footer>FF BATTLE ARENA • Demo prototype • Garena/Free Fire का आधिकारिक ऐप नहीं</footer>
-</div>
-<script
- src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- 
- <script>
-  const SUPABASE_URL = "https://tamyjvazygdqsykjsvgf.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_F0vs7IYpYShthnzavloDDw_B7cnJ2m8";
-  
-  const supabaseClient =
-   window.supabase.createClient(
-    SUPABASE_URL,
- SUPABASE_KEY
-    );
- let tournaments=[
+let tournaments=[
 {id:1,name:"BR Solo Battle",mode:"Solo",fee:0,time:"समय Admin द्वारा घोषित होगा",roomId:"",roomPass:"",players:[]},
 {id:2,name:"Duo Clash",mode:"Duo",fee:20,time:"समय Admin द्वारा घोषित होगा",roomId:"",roomPass:"",players:[]},
 {id:3,name:"Squad Championship",mode:"Squad",fee:20,time:"समय Admin द्वारा घोषित होगा",roomId:"",roomPass:"",players:[]}
@@ -204,3 +134,5 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 </body></html>
+
+ 
