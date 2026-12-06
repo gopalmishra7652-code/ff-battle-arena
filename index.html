@@ -60,6 +60,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
  src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  
  <script>
+  const SUPABASE_URL = "https://tamyjvazygdqsykjsvgf.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_F0vs7IYpYShthnzavloDDw_B7cnJ2m8";
+  
+  const supabaseClient =
+   window.supabase.createClient(
+    SUPABASE_URL,
+ SUPABASE_KEY
+    );
  let tournaments=[
 {id:1,name:"BR Solo Battle",mode:"Solo",fee:0,time:"समय Admin द्वारा घोषित होगा",roomId:"",roomPass:"",players:[]},
 {id:2,name:"Duo Clash",mode:"Duo",fee:20,time:"समय Admin द्वारा घोषित होगा",roomId:"",roomPass:"",players:[]},
