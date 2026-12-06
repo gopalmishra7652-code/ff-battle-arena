@@ -81,12 +81,121 @@ function render(){
  document.getElementById("winnerList").innerHTML=winners.length?winners.map(w=>`<div class="listitem">🏆 <b>${esc(w.name)}</b><div class="muted">${esc(w.tournament)}</div><button class="btn secondary" onclick="showCertificate('${encodeURIComponent(w.name)}','${encodeURIComponent(w.tournament)}')">Certificate देखें</button></div>`).join(""):"अभी कोई winner घोषित नहीं हुआ है।";
  let opts=tournaments.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");document.getElementById("roomTournament").innerHTML=opts;document.getElementById("winnerTournament").innerHTML=opts;
 }
-function join(id){let t=tournaments.find(x=>x.id===id);let p=prompt("अपना Free Fire in-game नाम लिखें:");if(!p||!p.trim())return;if(registrations.some(r=>r.id===id&&r.player.toLowerCase()===p.trim().toLowerCase())){alert("इस नाम से पहले ही registration है।");return}let r={id,player:p.trim(),tournament:t.name,fee:t.fee,roomId:"",roomPass:""};registrations.push(r);t.players.push(p.trim());render();alert("Demo registration हो गया। असली payment/verification अभी जुड़ा नहीं है।")}
-function createTournament(){let n=document.getElementById("newName").value.trim();if(!n){alert("Tournament का नाम लिखें।");return}let dt=document.getElementById("newTime").value;let time=dt?new Date(dt).toLocaleString("hi-IN"):"समय Admin द्वारा घोषित होगा";tournaments.push({id:Date.now(),name:n,mode:document.getElementById("newMode").value,fee:+document.getElementById("newFee").value,time,roomId:"",roomPass:"",players:[]});document.getElementById("newName").value="";render();alert("Demo tournament बन गया।")}
-function saveRoom(){let id=+document.getElementById("roomTournament").value,t=tournaments.find(x=>x.id===id);if(!t)return;let rid=document.getElementById("roomId").value.trim(),pass=document.getElementById("roomPass").value.trim();if(!rid||!pass){alert("Room ID और Password दोनों भरें।");return}t.roomId=rid;t.roomPass=pass;registrations.filter(r=>r.id===id).forEach(r=>{r.roomId=rid;r.roomPass=pass});render();alert("Demo room details save हो गईं।")}
-function declareWinner(){let id=+document.getElementById("winnerTournament").value,t=tournaments.find(x=>x.id===id),n=document.getElementById("winnerName").value.trim();if(!n){alert("Winner का नाम लिखें।");return}winners.unshift({name:n,tournament:t.name});document.getElementById("winnerName").value="";render();showCertificate(encodeURIComponent(n),encodeURIComponent(t.name))}
-function showCertificate(n,t){let name=decodeURIComponent(n),tour=decodeURIComponent(t);document.getElementById("certificate").innerHTML=`<div style="font-size:36px">🏆</div><div style="letter-spacing:3px;color:#946c16;font-weight:bold">FF BATTLE ARENA</div><h2>CERTIFICATE OF ACHIEVEMENT</h2><p>This certificate is proudly awarded to</p><div class="winner">${esc(name)}</div><p>For winning</p><b>${esc(tour)}</b><p style="margin-top:28px">Tournament Winner</p><small>Date: ${new Date().toLocaleDateString("en-IN")}</small>`;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("certificateSection").classList.remove("hidden");document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"))}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById(b.dataset.tab).classList.remove("hidden")}));
+async function join(id){
+  let t=tournaments.find(x=>x.id===id);
+  if(!t)return;
+
+  if(t.fee!==0){
+    alert("अभी केवल Free Tournament में registration उपलब्ध है।");
+    return;
+  }
+
+  let p=prompt("अपना Free Fire in-game नाम लिखें:");
+  if(!p||!p.trim())return;
+
+  let uid=prompt("अपना Free Fire Game UID लिखें:");
+  if(!uid||!uid.trim())return;
+
+  if(registrations.some(r=>r.id===id&&r.player.toLowerCase()===p.trim().toLowerCase())){
+    alert("इस नाम से पहले ही registration है।");
+    return;
+  }
+
+  let {error}=await supabaseClient
+    .from("FF")
+    .insert([{
+      player_name:p.trim(),
+      game_uid:uid.trim(),
+      tournament:t.name,
+      team_mode:t.mode
+    }]);
+
+  if(error){
+    alert("Registration नहीं हुआ: "+error.message);
+    return;
+  }
+
+  let r={
+    id,
+    player:p.trim(),
+    tournament:t.name,
+    fee:t.fee,
+    roomId:"",
+    roomPass:""
+  };
+
+  registrations.push(r);
+  t.players.push(p.trim());
+  render();
+  alert("Registration सफल हो गया!");
+}
+
+function createTournament(){
+  let n=document.getElementById("newName").value.trim();
+  if(!n){alert("Tournament का नाम लिखें।");return}
+  let dt=document.getElementById("newTime").value;
+  let time=dt?new Date(dt).toLocaleString("hi-IN"):"समय Admin द्वारा घोषित होगा";
+  tournaments.push({
+    id:Date.now(),
+    name:n,
+    mode:document.getElementById("newMode").value,
+    fee:+document.getElementById("newFee").value,
+    time,
+    roomId:"",
+    roomPass:"",
+    players:[]
+  });
+  document.getElementById("newName").value="";
+  render();
+  alert("Demo tournament बन गया।");
+}
+
+function saveRoom(){
+  let id=+document.getElementById("roomTournament").value,
+  t=tournaments.find(x=>x.id===id);
+  if(!t)return;
+  let rid=document.getElementById("roomId").value.trim(),
+  pass=document.getElementById("roomPass").value.trim();
+  if(!rid||!pass){
+    alert("Room ID और Password दोनों भरें।");
+    return;
+  }
+  t.roomId=rid;
+  t.roomPass=pass;
+  registrations.filter(r=>r.id===id).forEach(r=>{
+    r.roomId=rid;
+    r.roomPass=pass;
+  });
+  render();
+  alert("Demo room details save हो गईं।");
+}
+
+function declareWinner(){
+  let id=+document.getElementById("winnerTournament").value,
+  t=tournaments.find(x=>x.id===id),
+  n=document.getElementById("winnerName").value.trim();
+  if(!n){alert("Winner का नाम लिखें।");return}
+  winners.unshift({name:n,tournament:t.name});
+  document.getElementById("winnerName").value="";
+  render();
+  showCertificate(encodeURIComponent(n),encodeURIComponent(t.name));
+}
+
+function showCertificate(n,t){
+  let name=decodeURIComponent(n),
+  tour=decodeURIComponent(t);
+  document.getElementById("certificate").innerHTML=`<div style="font-size:36px">🏆</div><div style="letter-spacing:3px;color:#946c16;font-weight:bold">FF BATTLE ARENA</div><h2>CERTIFICATE OF ACHIEVEMENT</h2><p>This certificate is proudly awarded to</p><div class="winner">${esc(name)}</div><p>For winning</p><b>${esc(tour)}</b><p style="margin-top:28px">Tournament Winner</p><small>Date: ${new Date().toLocaleDateString("en-IN")}</small>`;
+  document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById("certificateSection").classList.remove("hidden");
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+}
+
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(b.dataset.tab).classList.remove("hidden");
+}));
+
 render();
 </script>
 <script>
